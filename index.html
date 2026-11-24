@@ -700,6 +700,7 @@
   .trigger-boxes         { grid-template-columns: 1fr; }
   .wot-charts            { grid-template-columns: 1fr; }
 }
+.course-cta-btn:hover { background: #5f6658 !important; transform: translateY(-1px); box-shadow: 0 6px 16px rgba(105,78,58,0.2) !important; }
 </style>
 </head>
 <body>
@@ -902,14 +903,16 @@ const QUESTIONS = [
     type: 'multi',
     skipable: true,
     dimensionTag: 'Your history',
-    text: 'Have you received any of these diagnoses?',
+    text: 'Have you been diagnosed with, or do you suspect you might have, any of the following?',
     options: [
       { label: 'Disc herniation or prolapse',        adhd: false },
       { label: 'Spinal stenosis',                    adhd: false },
       { label: 'Spondylolysis or spondylolisthesis', adhd: false },
-      { label: 'Fibromyalgia',                       adhd: false },
-      { label: 'Endometriosis or adenomyosis',       adhd: false },
-      { label: 'ADHD and / or autism spectrum',      adhd: true  },
+      { label: 'Fibromyalgia',                       adhd: false, bonus: { nervous: 6 } },
+      { label: 'Endometriosis or adenomyosis',       adhd: false, bonus: { hormonal: 3 } },
+      { label: 'ADHD and / or autism spectrum',      adhd: true,  bonus: { nervous: 4 } },
+      { label: 'Hypermobility or hypermobile EDS (hEDS)', adhd: false, triad: true, bonus: { nervous: 4 } },
+      { label: 'POTS or MCAS',                       adhd: false, triad: true, bonus: { nervous: 4 } },
       { label: 'None of these apply',                adhd: false }
     ]
   },
@@ -979,9 +982,9 @@ const QUESTIONS = [
     text: 'Which best describes where you are right now hormonally?',
     options: [
       { label: 'Cycling regularly' },
-      { label: 'Perimenopause' },
-      { label: 'Menopause or postmenopause' },
-      { label: 'Pregnant or postpartum' },
+      { label: 'Perimenopause',               bonus: { hormonal: 2 } },
+      { label: 'Menopause or postmenopause',  bonus: { hormonal: 1 } },
+      { label: 'Pregnant or postpartum',      bonus: { hormonal: 2 } },
       { label: 'Not sure / other' }
     ]
   },
@@ -1049,11 +1052,11 @@ const QUESTIONS = [
     dimensionTag: 'Life demands',
     text: 'How would you describe how you mostly spend your day?',
     options: [
-      { label: 'Mostly desk-based or seated' },
-      { label: 'On my feet most of the day' },
-      { label: 'Physically demanding (lifting, manual work)' },
-      { label: 'Caregiving — children, family or others' },
-      { label: 'A real mix of all of the above' }
+      { label: 'Mostly desk-based or seated',                 bonus: { lifestyle: 1 } },
+      { label: 'On my feet most of the day',                  bonus: { lifestyle: 1 } },
+      { label: 'Physically demanding (lifting, manual work)', bonus: { lifestyle: 2 } },
+      { label: 'Caregiving — children, family or others',     bonus: { lifestyle: 2 } },
+      { label: 'A real mix of all of the above',              bonus: { lifestyle: 1 } }
     ]
   },
   {
@@ -1311,7 +1314,7 @@ function fillDemoAnswers() {
   // triggers — sitting, stress, sleep, hormonal (multi)
   answers['triggers']      = [0, 3, 4, 6, 7];
   // diagnosis — none (multi)
-  answers['diagnosis']     = [6];
+  answers['diagnosis']     = [8];
   // small_tasks — small things can set it off (index 3)
   answers['small_tasks']   = 3;
   // switch_off — often (index 2)
@@ -1575,6 +1578,29 @@ function computeScores() {
       totals[dim] += (opt[dim] || 0);
     });
   });
+
+  /* Boosts from non-scored questions (added on top, capped at 100% below).
+     Amounts live on each option as `bonus`:
+     - diagnosis: fibromyalgia +6 nervous, ADHD/autism +4 nervous,
+       hypermobility/hEDS +4 nervous, POTS/MCAS +4 nervous,
+       endometriosis/adenomyosis +3 hormonal
+     - life_stage: perimenopause +2, menopause +1, pregnant/postpartum +2 hormonal
+     - activity_type: physical/caregiving +2, feet/mix/desk +1 lifestyle */
+  ['diagnosis', 'life_stage', 'activity_type'].forEach(id => {
+    const bq  = QUESTIONS.find(q => q.id === id);
+    const ans = answers[id];
+    if (!bq || ans === undefined) return;
+    (Array.isArray(ans) ? ans : [ans]).forEach(i => {
+      const b = bq.options[i] && bq.options[i].bonus;
+      if (b) Object.keys(b).forEach(dim => { totals[dim] += b[dim]; });
+    });
+  });
+
+  /* Hormonal triggers: +1 hormonal each, max +2 */
+  const trigQ = QUESTIONS.find(q => q.id === 'triggers');
+  const hormonalTriggers = (answers['triggers'] || [])
+    .filter(i => trigQ.options[i] && trigQ.options[i].triggerType === 'hormonal').length;
+  totals.hormonal += Math.min(hormonalTriggers, 2);
 
   const pct = {};
   Object.keys(DIMENSIONS).forEach(d => {
@@ -1856,6 +1882,17 @@ Day 5 brings it all together — building everything you've learned into a long-
       title: 'Pregnant or postpartum',
       body: 'I recommend consulting your GP and / or working alongside your midwife or postnatal physiotherapist for any movement or exercise elements of the course.',
       emailTrigger: 'pregnancy'
+    });
+  }
+
+  /* Hypermobility / POTS / MCAS flag */
+  const hasTriad = diagAnswers.some(i => qFind('diagnosis').options[i].triad);
+  if (hasTriad) {
+    flags.push({
+      icon: '◇',
+      title: 'Hypermobility, POTS or MCAS: a more connected picture',
+      body: "You've mentioned hypermobility, POTS or MCAS as part of your picture. These conditions often show up together, and research suggests they can keep the nervous system on higher alert, which can make pain feel louder and harder to predict. The nervous system work in this course is a really good foundation for you. Because these conditions can affect several parts of the body at once, a <a href=\"https://www.katie-jean.com/1-1-sessions\" target=\"_top\" style=\"color:#694e3a;font-weight:700;text-decoration:underline;text-underline-offset:3px\">1:1 session</a> can also be really helpful for looking at your full picture and tailoring a plan around it.",
+      emailTrigger: 'triad'
     });
   }
 
@@ -2255,6 +2292,12 @@ Day 5 brings it all together — building everything you've learned into a long-
         </div>`).join('')}
       </div>
     </div>` : ''}
+
+    <div class="card results-section course-cta" style="margin-top:16px;text-align:center;padding:32px 24px">
+      <h2 style="font-family:var(--font-head);font-size:22px;font-weight:700;line-height:1.2;color:#694e3a;margin:0 0 10px">Ready to put this into practice?</h2>
+      <p style="font-size:15px;color:#694e3a;line-height:1.6;margin:0 auto 24px;max-width:440px">Head back to the course and we'll start working through your plan together.</p>
+      <a href="https://www.katie-jean.com/products/the-5-day-back-reset-learn-to-retrain-your-pain-system-in-10-minutes-a-day/categories/2160479444/posts/2198474179" target="_top" class="course-cta-btn" style="display:block;max-width:420px;margin:0 auto;background:#72796a;color:#fdf8e9;font-family:var(--font-head), 'PT Serif', Georgia, serif;font-size:18px;font-weight:700;text-decoration:none;padding:18px 28px;border-radius:50px;box-shadow:0 4px 12px rgba(105,78,58,0.15);transition:all 0.2s ease">Let's get started with the course &rarr;</a>
+    </div>
 
     <div style="text-align:center;margin-top:20px;padding-bottom:8px">
       <a href="https://www.katie-jean.com/privacy-policy" target="_blank" style="font-size:12px;color:var(--ink-soft);text-decoration:underline;">Privacy policy</a>
