@@ -141,6 +141,7 @@ p{ margin: 0 0 16px; color: var(--ink-soft); }
 .consent{ display: flex; align-items: flex-start; gap: 12px; font-size: 14px; color: var(--ink-soft); margin: 8px 0 24px; cursor: pointer; line-height: 1.5; }
 .consent input{ margin-top: 3px; flex-shrink: 0; accent-color: var(--accent); width: 16px; height: 16px; }
 .consent a{ color: var(--ink-soft); }
+.course-btn{ display: block; text-decoration: none; margin: 8px 0 20px; font-size: 18px; padding: 18px 32px; color: var(--ink); }
 .credits{ font-size: 12px; color: var(--ink-soft); text-align: center; margin-top: 8px; }
 .link-btn{ background: none; border: none; color: var(--ink-soft); text-decoration: underline; cursor: pointer; font-family: var(--font-body); font-size: 14px; padding: 0; }
 
@@ -222,6 +223,12 @@ const SETTINGS = {
   /* Two Kajabi forms, one per check-in, so each can trigger its own email.
      Replace FIRST_FORM_ID and FOLLOWUP_FORM_ID with the numbers from
      each form's address in Kajabi. */
+  /* Where the "back to the course" buttons go */
+  courseLinks: {
+    before: 'https://www.katie-jean.com/products/the-5-day-back-reset-learn-to-retrain-your-pain-system-in-10-minutes-a-day/categories/2157642240/posts/2187633695',
+    after:  'https://www.katie-jean.com/products/the-5-day-back-reset-learn-to-retrain-your-pain-system-in-10-minutes-a-day'
+  },
+
   kajabiFormUrls: {
     before: 'https://www.katie-jean.com/forms/2149806027/form_submissions',
     after:  'https://www.katie-jean.com/forms/2149806030/form_submissions'
@@ -555,6 +562,7 @@ function showBeforeResults(scores){
         Keep the email somewhere handy, as you'll need these for your next check-in. If it doesn't arrive, check your spam folder or take a screenshot of this page.<br>
         <span style="display:inline-block;margin-top:8px;font-size:16px;color:var(--ink)">${noteList}</span>
       </div>
+      <a class="btn btn-full course-btn" href="${SETTINGS.courseLinks.before}">Back to today's lesson &rarr;</a>
       ${credits()}
     </div>`;
   $('results-screen').hidden = false;
@@ -674,6 +682,7 @@ function showComparison(before, after){
       ${bigPainRise ? `<div class="warn"><strong>A quick note.</strong> Your pain score has gone up quite a bit. If your pain has got significantly worse, or you've noticed any of the warning signs from the safety check at the start of the course, please speak to your GP.</div>` : ''}
       ${cards}
       <div class="note">Pain retraining is a process, and changes keep building the more you practise. Keep coming back to the tools that help you most.</div>
+      <a class="btn btn-full course-btn" href="${SETTINGS.courseLinks.after}">Back to the course &rarr;</a>
       ${credits()}
     </div>`;
   $('results-screen').hidden = false;
