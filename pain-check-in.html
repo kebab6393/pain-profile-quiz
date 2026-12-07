@@ -219,16 +219,20 @@ p{ margin: 0 0 16px; color: var(--ink-soft); }
 const SETTINGS = {
   includePSEQ: true,
 
-  /* Kajabi form that receives the scores and triggers the results email.
-     Replace FORM_ID with the number from your new Kajabi form's address. */
-  kajabiFormUrl: 'https://www.katie-jean.com/forms/FORM_ID/form_submissions',
+  /* Two Kajabi forms, one per check-in, so each can trigger its own email.
+     Replace FIRST_FORM_ID and FOLLOWUP_FORM_ID with the numbers from
+     each form's address in Kajabi. */
+  kajabiFormUrls: {
+    before: 'https://www.katie-jean.com/forms/2149806027/form_submissions',
+    after:  'https://www.katie-jean.com/forms/2149806030/form_submissions'
+  },
 
   /* Kajabi custom field numbers (custom_N) for each score.
      First check-in and follow-up use separate fields, so the follow-up email
      can show both sets of scores side by side. */
   fields: {
-    before: { pain: 'custom_13', tsk: 'custom_14', pseq: 'custom_15' },
-    after:  { pain: 'custom_16', tsk: 'custom_17', pseq: 'custom_18' }
+    before: { pain: 'custom_13', tsk: 'custom_17', pseq: 'custom_18' },
+    after:  { pain: 'custom_16', tsk: 'custom_14', pseq: 'custom_15' }
   }
 };
 /* Nothing is saved in the browser. Scores are sent to Kajabi once the
@@ -508,7 +512,7 @@ function sendToKajabi(name, email, scores){
   body.append('form_submission[email]', email);
   activeMeasures().forEach(key => body.append(`form_submission[${map[key]}]`, String(scores[key])));
   /* Fire and forget, the same way as the pain profile */
-  fetch(SETTINGS.kajabiFormUrl, {
+  fetch(SETTINGS.kajabiFormUrls[STAGE], {
     method: 'POST',
     mode: 'no-cors',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
