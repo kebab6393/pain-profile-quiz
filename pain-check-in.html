@@ -132,6 +132,15 @@ p{ margin: 0 0 16px; color: var(--ink-soft); }
   width: 90px; font-family: var(--font-body); font-size: 16px; color: var(--ink);
   background: var(--bg); border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; text-align: center;
 }
+.text-input{
+  width: 100%; font-family: var(--font-body); font-size: 16px; color: var(--ink);
+  background: var(--bg); border: 1.5px solid var(--line); border-radius: 12px;
+  padding: 14px 18px; margin-bottom: 14px; outline: none; display: block;
+}
+.text-input:focus{ border-color: var(--accent); }
+.consent{ display: flex; align-items: flex-start; gap: 12px; font-size: 14px; color: var(--ink-soft); margin: 8px 0 24px; cursor: pointer; line-height: 1.5; }
+.consent input{ margin-top: 3px; flex-shrink: 0; accent-color: var(--accent); width: 16px; height: 16px; }
+.consent a{ color: var(--ink-soft); }
 .credits{ font-size: 12px; color: var(--ink-soft); text-align: center; margin-top: 8px; }
 .link-btn{ background: none; border: none; color: var(--ink-soft); text-decoration: underline; cursor: pointer; font-family: var(--font-body); font-size: 14px; padding: 0; }
 
@@ -170,7 +179,26 @@ p{ margin: 0 0 16px; color: var(--ink-soft); }
     </div>
   </div>
 
-  <!-- ===== MANUAL ENTRY (Day 5, if Day 1 scores aren't found) ===== -->
+  <!-- ===== EMAIL STEP ===== -->
+  <div class="card intro-card" id="gate-screen" hidden>
+    <div class="intro-brand">
+      <img src="logo.png" alt="Katie Jean" class="intro-logo" onerror="this.style.display='none'">
+      <p class="course-label">The 5 Day Back Reset</p>
+    </div>
+    <div class="intro-content">
+      <h1>You're done!</h1>
+      <p id="gate-copy"></p>
+      <input type="text" id="gate-name" class="text-input" placeholder="Your first name" autocomplete="given-name">
+      <input type="email" id="gate-email" class="text-input" placeholder="Your email address" autocomplete="email">
+      <label class="consent">
+        <input type="checkbox" id="gate-consent">
+        <span>I'm happy for my check-in scores to be stored securely by Katie Jean and emailed to me, in line with GDPR. <a href="https://www.katie-jean.com/privacy-policy" target="_blank" rel="noopener">Read privacy policy.</a></span>
+      </label>
+      <button class="btn btn-full" id="gate-submit" disabled>See my results &rarr;</button>
+    </div>
+  </div>
+
+  <!-- ===== MANUAL ENTRY (follow-up: first check-in scores) ===== -->
   <div class="card" id="manual-screen" hidden></div>
 
   <!-- ===== RESULTS ===== -->
@@ -186,12 +214,25 @@ p{ margin: 0 0 16px; color: var(--ink-soft); }
      adjusts automatically.
    - Which version shows is set by the link:
        pain-check-in.html                -> first check-in
-       pain-check-in.html?stage=after    -> Day 5 check-in
+       pain-check-in.html?stage=after    -> follow-up check-in (a few weeks after the course)
    ============================================================ */
 const SETTINGS = {
   includePSEQ: true,
-  storageKey: 'kj_pain_checkin_v1'
+
+  /* Kajabi form that receives the scores and triggers the results email.
+     Replace FORM_ID with the number from your new Kajabi form's address. */
+  kajabiFormUrl: 'https://www.katie-jean.com/forms/FORM_ID/form_submissions',
+
+  /* Kajabi custom field numbers (custom_N) for each score.
+     First check-in and follow-up use separate fields, so the follow-up email
+     can show both sets of scores side by side. */
+  fields: {
+    before: { pain: 'custom_13', tsk: 'custom_14', pseq: 'custom_15' },
+    after:  { pain: 'custom_16', tsk: 'custom_17', pseq: 'custom_18' }
+  }
 };
+/* Nothing is saved in the browser. Scores are sent to Kajabi once the
+   person gives their email and consent, and Kajabi emails them out. */
 
 const STAGE = new URLSearchParams(window.location.search).get('stage') === 'after' ? 'after' : 'before';
 
@@ -254,7 +295,7 @@ const MEASURES = {
     min: 0, max: 10, lowerIsBetter: true,
     band: s => 'all',
     copy: {
-      all: "This is your starting point. Pain naturally goes up and down from day to day, so try not to read too much into a single number. What we're looking for is the overall direction over the next few days."
+      all: "This is your starting point. Pain naturally goes up and down from day to day, so try not to read too much into a single number. What we're looking for is the overall direction over the coming weeks."
     }
   },
   tsk: {
@@ -265,7 +306,7 @@ const MEASURES = {
     copy: {
       low:  "Movement doesn't seem to feel too threatening for you right now, which is a great foundation. We'll build on that confidence as you work through the course.",
       mid:  "Some movements feel a bit risky at the moment, and your body may be holding back to keep you safe. That's completely understandable, and it's often one of the first things to shift as you learn more about how pain works.",
-      high: "Movement feels quite risky for you right now, and your body is working hard to protect you. That makes so much sense when you've been living with pain, and it's exactly what we'll be working on together over the next few days."
+      high: "Movement feels quite risky for you right now, and your body is working hard to protect you. That makes so much sense when you've been living with pain, and it's exactly what we'll be working on together throughout the course."
     }
   },
   pseq: {
@@ -281,7 +322,7 @@ const MEASURES = {
   }
 };
 
-/* Day 5 comparison copy */
+/* Follow-up comparison copy */
 const CHANGE_COPY = {
   pain: {
     better: d => `Your pain score has come down by ${d} ${d === 1 ? 'point' : 'points'}. Lovely to see, and a sign your nervous system is starting to respond.`,
@@ -290,7 +331,7 @@ const CHANGE_COPY = {
   },
   tsk: {
     better: d => `Your fear of movement score has dropped by ${d} ${d === 1 ? 'point' : 'points'}. Your nervous system is starting to feel safer with movement, and that's the foundation everything else builds on.`,
-    same:   () => "Your fear of movement score hasn't changed much yet. Five days is a short time, and feeling safe with movement often builds gradually as you keep practising.",
+    same:   () => "Your fear of movement score hasn't changed much yet. Feeling safe with movement often builds gradually, so keep practising and give it time.",
     worse:  d => `Your fear of movement score has gone up by ${d} ${d === 1 ? 'point' : 'points'}. Sometimes paying close attention to your body for a few days can bring worries to the surface. That's okay, and it's worth revisiting the lessons on how pain works when you're ready.`
   },
   pseq: {
@@ -308,14 +349,6 @@ let current = 0;
 
 const $ = id => document.getElementById(id);
 
-function loadStore(){
-  try { return JSON.parse(localStorage.getItem(SETTINGS.storageKey)) || {}; }
-  catch(e){ return {}; }
-}
-function saveStore(data){
-  try { localStorage.setItem(SETTINGS.storageKey, JSON.stringify(data)); return true; }
-  catch(e){ return false; }
-}
 
 /* ============================================================
    INTRO
@@ -327,13 +360,14 @@ function renderIntro(){
     $('intro-content').innerHTML = `
       <h1>Your Pain Check-In</h1>
       <p>Before we get into today's lesson, let's take a quick snapshot of how you're feeling about your pain right now. There are no right or wrong answers, just go with your first instinct.</p>
-      <p>We'll come back to these same ${n} questions at the end of Day 5 so you can see what's shifted. It takes ${mins}.</p>
+      <p>In a few weeks, once you've had time to put the course into practice, I'll invite you to answer these same ${n} questions again so you can see what's shifted. It takes ${mins}.</p>
+      <p>At the end I'll email you your scores, so you'll have them ready for next time.</p>
       <button class="btn" style="margin-top:12px" id="start-btn">Let's begin</button>`;
   } else {
     $('intro-content').innerHTML = `
-      <h1>Your Day 5 Check-In</h1>
-      <p>You've made it to the end of the course. Let's take another snapshot using the same questions you answered earlier, so you can see how things have shifted over the last few days.</p>
-      <p>Try not to look back at your earlier answers. Just answer as things feel for you today.</p>
+      <h1>Your Follow-Up Check-In</h1>
+      <p>It's been a few weeks since you finished the 5 Day Back Reset. Let's take another snapshot using the same questions you answered at the start, so you can see how things have shifted.</p>
+      <p>Have the email with your first check-in scores to hand, as you'll pop them in at the end. Try not to look back at your earlier answers though. Just answer as things feel for you today.</p>
       <button class="btn" style="margin-top:12px" id="start-btn">Let's begin</button>`;
   }
   $('start-btn').addEventListener('click', () => {
@@ -431,30 +465,61 @@ function todayLabel(){
    ============================================================ */
 function finish(){
   $('quiz-screen').hidden = true;
-  const scores = computeScores();
-  const store = loadStore();
-  const entry = { scores, date: todayLabel() };
+  showGate();
+}
 
+/* ============================================================
+   EMAIL STEP - sends scores to Kajabi, which emails them out
+   ============================================================ */
+function showGate(){
+  $('gate-copy').textContent = STAGE === 'before'
+    ? "Pop your details in below and I'll take you straight to your results. I'll also email your scores to you, so you'll have them ready for your next check-in."
+    : "Pop your details in below and I'll email you today's scores alongside your first ones, so you can keep a record of how far you've come.";
+  $('gate-screen').hidden = false;
+  window.scrollTo(0, 0);
+}
+
+function validateGate(){
+  const ok = $('gate-name').value.trim().length > 0 &&
+             $('gate-email').value.trim().includes('@') &&
+             $('gate-consent').checked;
+  $('gate-submit').disabled = !ok;
+}
+['gate-name', 'gate-email'].forEach(id => $(id).addEventListener('input', validateGate));
+$('gate-consent').addEventListener('change', validateGate);
+
+$('gate-submit').addEventListener('click', () => {
+  const name = $('gate-name').value.trim();
+  const email = $('gate-email').value.trim();
+  const scores = computeScores();
+  sendToKajabi(name, email, scores);
+  $('gate-screen').hidden = true;
   if (STAGE === 'before'){
-    store.before = entry;
-    delete store.after;
-    const saved = saveStore(store);
-    showBeforeResults(scores, saved);
+    showBeforeResults(scores);
   } else {
-    store.after = entry;
-    saveStore(store);
-    if (store.before && store.before.scores){
-      showComparison(store.before, entry);
-    } else {
-      showManualEntry(entry);
-    }
+    showManualEntry({ scores, date: todayLabel() });
   }
+});
+
+function sendToKajabi(name, email, scores){
+  const map = SETTINGS.fields[STAGE];
+  const body = new URLSearchParams();
+  body.append('form_submission[name]', name);
+  body.append('form_submission[email]', email);
+  activeMeasures().forEach(key => body.append(`form_submission[${map[key]}]`, String(scores[key])));
+  /* Fire and forget, the same way as the pain profile */
+  fetch(SETTINGS.kajabiFormUrl, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: body.toString()
+  }).catch(() => {});
 }
 
 /* ============================================================
    RESULTS - first check-in
    ============================================================ */
-function showBeforeResults(scores, saved){
+function showBeforeResults(scores){
   const cards = activeMeasures().map(key => {
     const m = MEASURES[key];
     const v = scores[key];
@@ -479,13 +544,12 @@ function showBeforeResults(scores, saved){
         <img src="logo.png" alt="Katie Jean" class="intro-logo" onerror="this.style.display='none'">
       </div>
       <h1>Your starting point</h1>
-      <p>Thank you for taking the time to check in with yourself. These scores are your baseline, and we'll look at them again at the end of Day 5.</p>
+      <p>Thank you for taking the time to check in with yourself. These scores are your baseline, and we'll look at them again in a few weeks, once you've had time to put the course into practice.</p>
       ${cards}
-      <div class="note">
-        ${saved
-          ? `<strong>Your scores are saved on this device</strong> so we can compare them on Day 5. If you might do the final check-in on a different phone or computer, take a screenshot or jot them down:<br>`
-          : `<strong>Please jot these down or take a screenshot</strong> so you can compare them on Day 5:<br>`}
-        <span style="display:inline-block;margin-top:6px">${noteList}</span>
+      <div class="note" style="border:1.5px solid var(--button-bg);background:#fff">
+        <strong>Your scores are on their way to your inbox</strong><br>
+        Keep the email somewhere handy, as you'll need these for your next check-in. If it doesn't arrive, check your spam folder or take a screenshot of this page.<br>
+        <span style="display:inline-block;margin-top:8px;font-size:16px;color:var(--ink)">${noteList}</span>
       </div>
       ${credits()}
     </div>`;
@@ -508,12 +572,11 @@ function showManualEntry(afterEntry){
 
   $('manual-screen').innerHTML = `
     <h2>Your first check-in scores</h2>
-    <p>We couldn't find your first check-in on this device. That usually happens if you did it on a different phone or computer, or your browser has been cleared.</p>
-    <p>If you noted down your scores, pop them in below to see how things have changed.</p>
+    <p>Pop in the scores from your first check-in below to see how things have changed. You'll find them in the email I sent you after your first check-in.</p>
     ${rows}
     <p id="manual-error" class="warn" hidden></p>
     <button class="btn btn-full" id="manual-go" style="margin-top:8px">Compare my scores</button>
-    <p style="text-align:center;margin:16px 0 0"><button class="link-btn" id="manual-skip">I don't have them, just show today's results</button></p>`;
+    <p style="text-align:center;margin:16px 0 0"><button class="link-btn" id="manual-skip">I don't have them, just show today's scores</button></p>`;
   $('manual-screen').hidden = false;
   window.scrollTo(0, 0);
 
@@ -541,7 +604,7 @@ function showManualEntry(afterEntry){
 }
 
 /* ============================================================
-   RESULTS - Day 5 comparison
+   RESULTS - follow-up comparison
    ============================================================ */
 function showComparison(before, after){
   const hasBefore = !!before;
@@ -599,14 +662,14 @@ function showComparison(before, after){
       <div class="results-head">
         <img src="logo.png" alt="Katie Jean" class="intro-logo" onerror="this.style.display='none'">
       </div>
-      <h1>${!hasBefore ? 'Your Day 5 snapshot' : anyBetter ? 'Look how far you’ve come' : 'Your Day 5 check-in'}</h1>
+      <h1>${!hasBefore ? 'Your follow-up snapshot' : anyBetter ? 'Look how far you’ve come' : 'Your follow-up check-in'}</h1>
       <p>${hasBefore
-        ? "Here's how your scores compare with your first check-in. Whatever the numbers say, showing up for yourself every day this week is something to be really proud of."
-        : "Here are your scores for today. Whatever the numbers say, showing up for yourself every day this week is something to be really proud of."}</p>
+        ? "Here's how your scores compare with your first check-in. Whatever the numbers say, every time you've shown up for yourself and practised your resets counts."
+        : "Here are your scores for today. Whatever the numbers say, every time you've shown up for yourself and practised your resets counts."}</p>
       ${hasBefore ? `<div class="legend"><span><i style="background:var(--button-bg)"></i>First check-in</span><span><i style="background:var(--sage)"></i>Today</span></div>` : ''}
       ${bigPainRise ? `<div class="warn"><strong>A quick note.</strong> Your pain score has gone up quite a bit. If your pain has got significantly worse, or you've noticed any of the warning signs from the safety check at the start of the course, please speak to your GP.</div>` : ''}
       ${cards}
-      <div class="note">Pain retraining keeps working long after these five days. Keep coming back to the tools that helped you most, and try this check-in again in a few weeks to see how things keep shifting.</div>
+      <div class="note">Pain retraining is a process, and changes keep building the more you practise. Keep coming back to the tools that help you most.</div>
       ${credits()}
     </div>`;
   $('results-screen').hidden = false;
