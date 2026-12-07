@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Pain Check-In - Katie Jean</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=PT+Serif:wght@400;700&family=Quattrocento+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* =====================================================
+   Katie Jean - Pain Check-In
+   Same palette, fonts and components as the Pain Profile
+   (styles.css), inlined so this page stands alone.
+   ===================================================== */
+:root{
+  --bg: #F9F6F1;
+  --card: #FFFFFF;
+  --ink: #694E3A;
+  --ink-soft: #8A7866;
+  --accent: #6B7A5E;
+  --accent-soft: #EAF0E4;
+  --button-bg: #D4B8AA;
+  --button-text: #FDF8E9;
+  --sage: #6B7A5E;
+  --sage-soft: #EAF0E4;
+  --border: #F6F1EE;
+  --line: #EDE4DC;
+  --rose-soft: #F4EAE4;
+  --radius: 18px;
+  --font-head: 'PT Serif', Georgia, serif;
+  --font-body: 'Quattrocento Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+*{ box-sizing: border-box; }
+body{
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); line-height: 1.6;
+  min-height: 100vh; display: flex; justify-content: center;
+  padding: 16px;
+}
+.app{ width: 100%; max-width: 640px; }
+.card{
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 40px 36px;
+  box-shadow: 0 8px 30px rgba(60,40,30,0.06); margin-bottom: 20px;
+}
+h1{ font-family: var(--font-head); font-size: 32px; font-weight: 700; margin: 0 0 14px; line-height: 1.2; color: #d4b8aa; }
+h2{ font-family: var(--font-head); font-size: 22px; font-weight: 700; margin: 0 0 10px; line-height: 1.2; }
+h3{ font-family: var(--font-head); font-size: 18px; font-weight: 700; margin: 0 0 6px; line-height: 1.25; }
+p{ margin: 0 0 16px; color: var(--ink-soft); }
+.intro-card{ padding: 0; overflow: hidden; }
+.intro-brand{
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 24px 28px 20px; border-bottom: 1px solid var(--border);
+}
+.intro-logo{ max-width: 200px; width: 100%; height: auto; }
+.course-label{
+  font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--accent); margin: 0;
+}
+.intro-content{ padding: 28px 28px 32px; }
+.intro-content p{ font-size: 16px; }
+.btn{
+  display: inline-block; font-family: var(--font-body); font-size: 16px; font-weight: 700;
+  color: var(--button-text); background: var(--button-bg); border: none; border-radius: 999px;
+  padding: 14px 32px; cursor: pointer; transition: transform .15s ease, opacity .15s ease;
+}
+.btn:hover{ transform: translateY(-1px); opacity: .92; }
+.btn:disabled{ background: var(--border); color: var(--ink-soft); cursor: not-allowed; transform: none; }
+.btn-ghost{ background: none; color: var(--ink-soft); border: 1px solid var(--line); }
+.btn-ghost:hover{ background: var(--sage-soft); opacity: 1; }
+.btn-full{ width: 100%; text-align: center; }
+
+/* Quiz */
+.progress-track{ height: 6px; background: var(--border); border-radius: 999px; overflow: hidden; margin-bottom: 28px; }
+.progress-fill{ height: 100%; background: var(--sage); border-radius: 999px; transition: width .3s ease; }
+.dimension-tag{
+  display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--accent); background: var(--accent-soft);
+  border-radius: 999px; padding: 4px 12px; margin-bottom: 10px;
+}
+.part-intro{ font-size: 14px; margin-bottom: 12px; }
+.question-text{ font-family: var(--font-head); font-size: 22px; font-weight: 700; margin-bottom: 22px; line-height: 1.25; }
+.options{ display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
+.option{
+  text-align: left; width: 100%; background: var(--bg); border: 1.5px solid var(--border);
+  border-radius: 12px; padding: 14px 18px; font-family: var(--font-body); font-size: 15px;
+  color: var(--ink); cursor: pointer; transition: border-color .15s, background .15s;
+}
+.option:hover{ border-color: var(--sage); }
+.option.selected{ border-color: var(--accent); background: var(--accent-soft); font-weight: 700; }
+.scale{ display: grid; gap: 8px; margin-bottom: 8px; }
+.scale.s11{ grid-template-columns: repeat(11, 1fr); }
+.scale.s7{ grid-template-columns: repeat(7, 1fr); }
+.scale .option{ text-align: center; padding: 12px 0; font-size: 16px; font-weight: 700; }
+.scale-ends{ display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-soft); margin-bottom: 28px; gap: 12px; }
+.scale-ends span:last-child{ text-align: right; }
+.nav-row{ display: flex; justify-content: space-between; align-items: center; }
+
+/* Results */
+.results-head{ text-align: center; margin-bottom: 8px; }
+.results-head .intro-logo{ max-width: 170px; margin-bottom: 6px; }
+.score-card{ border: 1px solid var(--line); border-radius: 14px; padding: 22px 22px 20px; margin-bottom: 16px; background: #fff; }
+.score-top{ display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 4px; }
+.score-sub{ font-size: 13px; color: var(--ink-soft); margin: 0 0 14px; }
+.score-num{ font-family: var(--font-head); font-size: 28px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+.score-num small{ font-size: 15px; color: var(--ink-soft); font-weight: 400; }
+.bar{ position: relative; height: 10px; background: var(--border); border-radius: 999px; overflow: hidden; margin-bottom: 6px; }
+.bar-fill{ height: 100%; border-radius: 999px; background: var(--sage); }
+.bar-fill.before{ background: var(--button-bg); }
+.bar-label{ display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-soft); margin-bottom: 10px; }
+.score-card p.copy{ color: var(--ink); font-size: 15px; margin: 12px 0 0; }
+.change-pill{
+  display: inline-block; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 3px 10px;
+  background: var(--sage-soft); color: var(--sage); margin-left: 8px; vertical-align: middle;
+}
+.change-pill.neutral{ background: var(--rose-soft); color: var(--ink); }
+.legend{ display: flex; gap: 18px; font-size: 13px; color: var(--ink-soft); margin: 4px 0 18px; justify-content: center; }
+.legend i{ display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.note{
+  background: var(--bg); border-radius: 12px; padding: 16px 18px; font-size: 14px;
+  color: var(--ink-soft); margin: 8px 0 16px;
+}
+.note strong{ color: var(--ink); }
+.warn{
+  background: #fff8e8; border: 1px solid #e8d5a0; border-radius: 12px;
+  padding: 16px 18px; font-size: 14px; color: #7a6020; margin-bottom: 16px;
+}
+.manual-row{ display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; }
+.manual-row label{ font-size: 15px; color: var(--ink); }
+.manual-row small{ display: block; color: var(--ink-soft); font-size: 12px; }
+.manual-row input{
+  width: 90px; font-family: var(--font-body); font-size: 16px; color: var(--ink);
+  background: var(--bg); border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; text-align: center;
+}
+.credits{ font-size: 12px; color: var(--ink-soft); text-align: center; margin-top: 8px; }
+.link-btn{ background: none; border: none; color: var(--ink-soft); text-decoration: underline; cursor: pointer; font-family: var(--font-body); font-size: 14px; padding: 0; }
+
+@media (max-width: 520px){
+  .card{ padding: 28px 20px; }
+  h1{ font-size: 26px; }
+  .question-text{ font-size: 19px; }
+  .scale{ gap: 5px; }
+  .scale.s11{ grid-template-columns: repeat(6, 1fr); }
+  .scale .option{ padding: 11px 0; font-size: 15px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ===== INTRO ===== -->
+  <div class="card intro-card" id="intro-screen">
+    <div class="intro-brand">
+      <img src="logo.png" alt="Katie Jean" class="intro-logo" onerror="this.style.display='none'">
+      <p class="course-label">The 5 Day Back Reset</p>
+    </div>
+    <div class="intro-content" id="intro-content"></div>
+  </div>
+
+  <!-- ===== QUIZ ===== -->
+  <div class="card" id="quiz-screen" hidden>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="dimension-tag" id="part-tag"></div>
+    <p class="part-intro" id="part-intro"></p>
+    <div class="question-text" id="question-text"></div>
+    <div id="answer-area"></div>
+    <div class="nav-row">
+      <button class="btn btn-ghost" id="back-btn">Back</button>
+      <button class="btn" id="next-btn" disabled>Next</button>
+    </div>
+  </div>
+
+  <!-- ===== MANUAL ENTRY (Day 5, if Day 1 scores aren't found) ===== -->
+  <div class="card" id="manual-screen" hidden></div>
+
+  <!-- ===== RESULTS ===== -->
+  <div id="results-screen" hidden></div>
+
+</div>
+
+<script>
+/* ============================================================
+   SETTINGS
+   - includePSEQ: switch to false if the PSEQ-2 licence
+     hasn't come through before launch. Everything else
+     adjusts automatically.
+   - Which version shows is set by the link:
+       pain-check-in.html                -> first check-in
+       pain-check-in.html?stage=after    -> Day 5 check-in
+   ============================================================ */
+const SETTINGS = {
+  includePSEQ: true,
+  storageKey: 'kj_pain_checkin_v1'
+};
+
+const STAGE = new URLSearchParams(window.location.search).get('stage') === 'after' ? 'after' : 'before';
+
+/* ============================================================
+   QUESTIONS
+   Wording of the TSK-11 and PSEQ-2 items is kept as published,
+   so scores stay comparable with the research.
+   ============================================================ */
+const TSK_OPTIONS = ['Strongly disagree', 'Somewhat disagree', 'Somewhat agree', 'Strongly agree'];
+
+const PARTS = {
+  pain: {
+    tag: 'Your pain right now',
+    intro: ''
+  },
+  tsk: {
+    tag: 'How you feel about movement',
+    intro: 'How much do you agree with each of these statements?'
+  },
+  pseq: {
+    tag: 'Your confidence',
+    intro: 'How confident are you that you can do these things at the moment, despite the pain?'
+  }
+};
+
+const QUESTIONS = [
+  { id: 'pain', part: 'pain', type: 'nrs',
+    text: 'On average over the past week, how would you rate your back pain?' },
+
+  { id: 'tsk1',  part: 'tsk', type: 'tsk', text: "I'm afraid that I might injure myself if I exercise." },
+  { id: 'tsk2',  part: 'tsk', type: 'tsk', text: 'If I were to try to overcome it, my pain would increase.' },
+  { id: 'tsk3',  part: 'tsk', type: 'tsk', text: 'My body is telling me I have something dangerously wrong.' },
+  { id: 'tsk4',  part: 'tsk', type: 'tsk', text: "People aren't taking my medical condition seriously enough." },
+  { id: 'tsk5',  part: 'tsk', type: 'tsk', text: 'My accident/problem has put my body at risk for the rest of my life.' },
+  { id: 'tsk6',  part: 'tsk', type: 'tsk', text: 'Pain always means I have injured my body.' },
+  { id: 'tsk7',  part: 'tsk', type: 'tsk', text: 'Simply being careful that I do not make any unnecessary movements is the safest thing I can do to prevent my pain from worsening.' },
+  { id: 'tsk8',  part: 'tsk', type: 'tsk', text: "I wouldn't have this much pain if there weren't something potentially dangerous going on in my body." },
+  { id: 'tsk9',  part: 'tsk', type: 'tsk', text: "Pain lets me know when to stop exercising so that I don't injure myself." },
+  { id: 'tsk10', part: 'tsk', type: 'tsk', text: "I can't do all the things normal people do because it's too easy for me to get injured." },
+  { id: 'tsk11', part: 'tsk', type: 'tsk', text: 'No one should have to exercise when they are in pain.' },
+
+  { id: 'pseq1', part: 'pseq', type: 'pseq',
+    text: 'I can do some form of work, despite the pain.',
+    hint: '"Work" includes housework, and paid and unpaid work.' },
+  { id: 'pseq2', part: 'pseq', type: 'pseq',
+    text: 'I can live a normal lifestyle, despite the pain.' }
+].filter(q => SETTINGS.includePSEQ || q.part !== 'pseq');
+
+/* ============================================================
+   SCORES - ranges and result copy (Katie's voice, for review)
+   Bands for movement and confidence are positions on the scale
+   to choose the right message. The PSEQ-2 bands follow the
+   published guide (5 or less / 8 or more). The TSK-11 bands are
+   simply thirds of the scale, not clinical cut-offs.
+   ============================================================ */
+const MEASURES = {
+  pain: {
+    title: 'Pain',
+    sub: 'Average pain over the past week',
+    min: 0, max: 10, lowerIsBetter: true,
+    band: s => 'all',
+    copy: {
+      all: "This is your starting point. Pain naturally goes up and down from day to day, so try not to read too much into a single number. What we're looking for is the overall direction over the next few days."
+    }
+  },
+  tsk: {
+    title: 'Fear of movement',
+    sub: 'Tampa Scale for Kinesiophobia (TSK-11)',
+    min: 11, max: 44, lowerIsBetter: true,
+    band: s => s <= 22 ? 'low' : s <= 33 ? 'mid' : 'high',
+    copy: {
+      low:  "Movement doesn't seem to feel too threatening for you right now, which is a great foundation. We'll build on that confidence as you work through the course.",
+      mid:  "Some movements feel a bit risky at the moment, and your body may be holding back to keep you safe. That's completely understandable, and it's often one of the first things to shift as you learn more about how pain works.",
+      high: "Movement feels quite risky for you right now, and your body is working hard to protect you. That makes so much sense when you've been living with pain, and it's exactly what we'll be working on together over the next few days."
+    }
+  },
+  pseq: {
+    title: 'Confidence',
+    sub: 'Pain Self-Efficacy Questionnaire (PSEQ-2)',
+    min: 0, max: 12, lowerIsBetter: false,
+    band: s => s <= 5 ? 'low' : s <= 7 ? 'mid' : 'high',
+    copy: {
+      low:  "Your confidence in getting on with life alongside your pain is quite low at the moment. That's really common, and confidence is something that can grow as your nervous system starts to feel safer.",
+      mid:  "You have some confidence in managing day to day, though pain still gets in the way at times. We'll keep building on that as we go.",
+      high: "You already have a good level of confidence in living your life alongside pain, which is a brilliant foundation to build on."
+    }
+  }
+};
+
+/* Day 5 comparison copy */
+const CHANGE_COPY = {
+  pain: {
+    better: d => `Your pain score has come down by ${d} ${d === 1 ? 'point' : 'points'}. Lovely to see, and a sign your nervous system is starting to respond.`,
+    same:   () => "Your pain score is about the same as before. That's completely normal at this stage. How you think and feel about pain often shifts first, and the pain itself can take a little longer to follow.",
+    worse:  d => `Your pain score is ${d} ${d === 1 ? 'point' : 'points'} higher this time. Flare-ups happen, especially when you're trying new things, and one number doesn't define your progress. Keep using your tools and check in with yourself again in a couple of weeks.`
+  },
+  tsk: {
+    better: d => `Your fear of movement score has dropped by ${d} ${d === 1 ? 'point' : 'points'}. Your nervous system is starting to feel safer with movement, and that's the foundation everything else builds on.`,
+    same:   () => "Your fear of movement score hasn't changed much yet. Five days is a short time, and feeling safe with movement often builds gradually as you keep practising.",
+    worse:  d => `Your fear of movement score has gone up by ${d} ${d === 1 ? 'point' : 'points'}. Sometimes paying close attention to your body for a few days can bring worries to the surface. That's okay, and it's worth revisiting the lessons on how pain works when you're ready.`
+  },
+  pseq: {
+    better: d => `Your confidence score has gone up by ${d} ${d === 1 ? 'point' : 'points'}. Feeling more able to live your life alongside pain is a really meaningful shift.`,
+    same:   () => "Your confidence score is about the same. That's okay. Confidence tends to grow with practice, so keep using the tools in your everyday life.",
+    worse:  d => `Your confidence score is ${d} ${d === 1 ? 'point' : 'points'} lower this time. If you're having a harder week, that can really colour how we feel, so be kind to yourself and keep coming back to the tools that help.`
+  }
+};
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const answers = {};
+let current = 0;
+
+const $ = id => document.getElementById(id);
+
+function loadStore(){
+  try { return JSON.parse(localStorage.getItem(SETTINGS.storageKey)) || {}; }
+  catch(e){ return {}; }
+}
+function saveStore(data){
+  try { localStorage.setItem(SETTINGS.storageKey, JSON.stringify(data)); return true; }
+  catch(e){ return false; }
+}
+
+/* ============================================================
+   INTRO
+   ============================================================ */
+function renderIntro(){
+  const n = QUESTIONS.length;
+  const mins = SETTINGS.includePSEQ ? 'about four minutes' : 'about three minutes';
+  if (STAGE === 'before'){
+    $('intro-content').innerHTML = `
+      <h1>Your Pain Check-In</h1>
+      <p>Before we get into today's lesson, let's take a quick snapshot of how you're feeling about your pain right now. There are no right or wrong answers, just go with your first instinct.</p>
+      <p>We'll come back to these same ${n} questions at the end of Day 5 so you can see what's shifted. It takes ${mins}.</p>
+      <button class="btn" style="margin-top:12px" id="start-btn">Let's begin</button>`;
+  } else {
+    $('intro-content').innerHTML = `
+      <h1>Your Day 5 Check-In</h1>
+      <p>You've made it to the end of the course. Let's take another snapshot using the same questions you answered earlier, so you can see how things have shifted over the last few days.</p>
+      <p>Try not to look back at your earlier answers. Just answer as things feel for you today.</p>
+      <button class="btn" style="margin-top:12px" id="start-btn">Let's begin</button>`;
+  }
+  $('start-btn').addEventListener('click', () => {
+    $('intro-screen').hidden = true;
+    $('quiz-screen').hidden = false;
+    renderQuestion();
+  });
+}
+
+/* ============================================================
+   QUIZ
+   ============================================================ */
+function renderQuestion(){
+  const q = QUESTIONS[current];
+  const part = PARTS[q.part];
+  $('progress-fill').style.width = `${(current / QUESTIONS.length) * 100}%`;
+  $('part-tag').textContent = part.tag;
+  $('part-intro').textContent = part.intro;
+  $('part-intro').hidden = !part.intro;
+  $('question-text').textContent = q.text;
+  $('back-btn').style.visibility = current === 0 ? 'hidden' : 'visible';
+  $('next-btn').textContent = current === QUESTIONS.length - 1 ? 'See my results' : 'Next';
+  $('next-btn').disabled = answers[q.id] === undefined;
+
+  const area = $('answer-area');
+  let html = '';
+  if (q.type === 'nrs'){
+    html = `<div class="scale s11">${[...Array(11).keys()].map(v =>
+      `<button class="option${answers[q.id] === v ? ' selected' : ''}" data-v="${v}" aria-label="${v} out of 10">${v}</button>`).join('')}</div>
+      <div class="scale-ends"><span>0 = no pain</span><span>10 = worst pain imaginable</span></div>`;
+  } else if (q.type === 'pseq'){
+    html = (q.hint ? `<p class="part-intro" style="margin-top:-12px">${q.hint}</p>` : '') +
+      `<div class="scale s7">${[...Array(7).keys()].map(v =>
+      `<button class="option${answers[q.id] === v ? ' selected' : ''}" data-v="${v}" aria-label="${v} out of 6">${v}</button>`).join('')}</div>
+      <div class="scale-ends"><span>0 = not at all confident</span><span>6 = completely confident</span></div>`;
+  } else {
+    html = `<div class="options">${TSK_OPTIONS.map((label, i) =>
+      `<button class="option${answers[q.id] === i + 1 ? ' selected' : ''}" data-v="${i + 1}">${label}</button>`).join('')}</div>`;
+  }
+  area.innerHTML = html;
+
+  area.querySelectorAll('.option').forEach(btn => {
+    btn.addEventListener('click', () => {
+      answers[q.id] = Number(btn.dataset.v);
+      area.querySelectorAll('.option').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      $('next-btn').disabled = false;
+      /* Move on automatically, except on the last question */
+      if (current < QUESTIONS.length - 1){
+        setTimeout(() => { if (QUESTIONS[current] === q) goNext(); }, 280);
+      }
+    });
+  });
+}
+
+function goNext(){
+  if (current < QUESTIONS.length - 1){
+    current++;
+    renderQuestion();
+  } else {
+    finish();
+  }
+}
+
+$('next-btn').addEventListener('click', goNext);
+$('back-btn').addEventListener('click', () => {
+  if (current > 0){ current--; renderQuestion(); }
+});
+
+/* ============================================================
+   SCORING
+   ============================================================ */
+function computeScores(){
+  const sum = prefix => QUESTIONS.filter(q => q.part === prefix).reduce((t, q) => t + answers[q.id], 0);
+  const s = { pain: answers.pain, tsk: sum('tsk') };
+  if (SETTINGS.includePSEQ) s.pseq = sum('pseq');
+  return s;
+}
+
+function activeMeasures(){
+  return ['pain', 'tsk'].concat(SETTINGS.includePSEQ ? ['pseq'] : []);
+}
+
+function pct(key, val){
+  const m = MEASURES[key];
+  return Math.max(0, Math.min(100, ((val - m.min) / (m.max - m.min)) * 100));
+}
+
+function todayLabel(){
+  return new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+/* ============================================================
+   FINISH
+   ============================================================ */
+function finish(){
+  $('quiz-screen').hidden = true;
+  const scores = computeScores();
+  const store = loadStore();
+  const entry = { scores, date: todayLabel() };
+
+  if (STAGE === 'before'){
+    store.before = entry;
+    delete store.after;
+    const saved = saveStore(store);
+    showBeforeResults(scores, saved);
+  } else {
+    store.after = entry;
+    saveStore(store);
+    if (store.before && store.before.scores){
+      showComparison(store.before, entry);
+    } else {
+      showManualEntry(entry);
+    }
+  }
+}
+
+/* ============================================================
+   RESULTS - first check-in
+   ============================================================ */
+function showBeforeResults(scores, saved){
+  const cards = activeMeasures().map(key => {
+    const m = MEASURES[key];
+    const v = scores[key];
+    return `
+      <div class="score-card">
+        <div class="score-top">
+          <h3>${m.title}</h3>
+          <div class="score-num">${v}<small> / ${m.max}</small></div>
+        </div>
+        <p class="score-sub">${m.sub}</p>
+        <div class="bar"><div class="bar-fill" style="width:${pct(key, v)}%"></div></div>
+        <div class="bar-label"><span>${m.min}</span><span>${m.lowerIsBetter ? 'Lower is better' : 'Higher is better'}</span><span>${m.max}</span></div>
+        <p class="copy">${m.copy[m.band(v)]}</p>
+      </div>`;
+  }).join('');
+
+  const noteList = activeMeasures().map(k => `${MEASURES[k].title}: <strong>${scores[k]}</strong>`).join(' &nbsp;·&nbsp; ');
+
+  $('results-screen').innerHTML = `
+    <div class="card">
+      <div class="results-head">
+        <img src="logo.png" alt="Katie Jean" class="intro-logo" onerror="this.style.display='none'">
+      </div>
+      <h1>Your starting point</h1>
+      <p>Thank you for taking the time to check in with yourself. These scores are your baseline, and we'll look at them again at the end of Day 5.</p>
+      ${cards}
+      <div class="note">
+        ${saved
+          ? `<strong>Your scores are saved on this device</strong> so we can compare them on Day 5. If you might do the final check-in on a different phone or computer, take a screenshot or jot them down:<br>`
+          : `<strong>Please jot these down or take a screenshot</strong> so you can compare them on Day 5:<br>`}
+        <span style="display:inline-block;margin-top:6px">${noteList}</span>
+      </div>
+      ${credits()}
+    </div>`;
+  $('results-screen').hidden = false;
+  window.scrollTo(0, 0);
+}
+
+/* ============================================================
+   MANUAL ENTRY - if Day 1 scores aren't on this device
+   ============================================================ */
+function showManualEntry(afterEntry){
+  const rows = activeMeasures().map(key => {
+    const m = MEASURES[key];
+    return `
+      <div class="manual-row">
+        <label for="m-${key}">${m.title}<small>Between ${m.min} and ${m.max}</small></label>
+        <input type="number" id="m-${key}" min="${m.min}" max="${m.max}" inputmode="numeric">
+      </div>`;
+  }).join('');
+
+  $('manual-screen').innerHTML = `
+    <h2>Your first check-in scores</h2>
+    <p>We couldn't find your first check-in on this device. That usually happens if you did it on a different phone or computer, or your browser has been cleared.</p>
+    <p>If you noted down your scores, pop them in below to see how things have changed.</p>
+    ${rows}
+    <p id="manual-error" class="warn" hidden></p>
+    <button class="btn btn-full" id="manual-go" style="margin-top:8px">Compare my scores</button>
+    <p style="text-align:center;margin:16px 0 0"><button class="link-btn" id="manual-skip">I don't have them, just show today's results</button></p>`;
+  $('manual-screen').hidden = false;
+  window.scrollTo(0, 0);
+
+  $('manual-go').addEventListener('click', () => {
+    const scores = {};
+    for (const key of activeMeasures()){
+      const m = MEASURES[key];
+      const raw = $(`m-${key}`).value.trim();
+      const v = Number(raw);
+      if (raw === '' || !Number.isInteger(v) || v < m.min || v > m.max){
+        $('manual-error').textContent = `Please enter a whole number between ${m.min} and ${m.max} for ${m.title.toLowerCase()}.`;
+        $('manual-error').hidden = false;
+        return;
+      }
+      scores[key] = v;
+    }
+    $('manual-screen').hidden = true;
+    showComparison({ scores, date: 'your first check-in' }, afterEntry);
+  });
+
+  $('manual-skip').addEventListener('click', () => {
+    $('manual-screen').hidden = true;
+    showComparison(null, afterEntry);
+  });
+}
+
+/* ============================================================
+   RESULTS - Day 5 comparison
+   ============================================================ */
+function showComparison(before, after){
+  const hasBefore = !!before;
+  let bigPainRise = false;
+  let anyBetter = false;
+
+  const cards = activeMeasures().map(key => {
+    const m = MEASURES[key];
+    const a = after.scores[key];
+
+    if (!hasBefore){
+      return `
+        <div class="score-card">
+          <div class="score-top"><h3>${m.title}</h3><div class="score-num">${a}<small> / ${m.max}</small></div></div>
+          <p class="score-sub">${m.sub}</p>
+          <div class="bar"><div class="bar-fill" style="width:${pct(key, a)}%"></div></div>
+          <div class="bar-label"><span>${m.min}</span><span>${m.lowerIsBetter ? 'Lower is better' : 'Higher is better'}</span><span>${m.max}</span></div>
+          <p class="copy">${m.copy[m.band(a)].replace("This is your starting point. ", "")}</p>
+        </div>`;
+    }
+
+    const b = before.scores[key];
+    const raw = a - b;
+    const improvement = m.lowerIsBetter ? -raw : raw;
+    const d = Math.abs(raw);
+    /* Changes smaller than 2 points get the "about the same" message,
+       as day-to-day scores naturally wobble by a point or so */
+    const threshold = 2;
+    let dir = 'same';
+    if (improvement >= threshold) dir = 'better';
+    if (improvement <= -threshold) dir = 'worse';
+    if (key === 'pain' && raw >= 3) bigPainRise = true;
+    if (dir === 'better') anyBetter = true;
+
+    const arrow = raw < 0 ? '↓' : '↑';
+    const pill = d === 0
+      ? `<span class="change-pill neutral">No change</span>`
+      : `<span class="change-pill${dir === 'better' ? '' : ' neutral'}">${arrow} ${d}</span>`;
+
+    return `
+      <div class="score-card">
+        <div class="score-top">
+          <h3>${m.title}${pill}</h3>
+          <div class="score-num">${b} → ${a}</div>
+        </div>
+        <p class="score-sub">${m.sub} · ${m.lowerIsBetter ? 'lower is better' : 'higher is better'}</p>
+        <div class="bar"><div class="bar-fill before" style="width:${pct(key, b)}%"></div></div>
+        <div class="bar"><div class="bar-fill" style="width:${pct(key, a)}%"></div></div>
+        <p class="copy">${CHANGE_COPY[key][dir](d)}</p>
+      </div>`;
+  }).join('');
+
+  $('results-screen').innerHTML = `
+    <div class="card">
+      <div class="results-head">
+        <img src="logo.png" alt="Katie Jean" class="intro-logo" onerror="this.style.display='none'">
+      </div>
+      <h1>${!hasBefore ? 'Your Day 5 snapshot' : anyBetter ? 'Look how far you’ve come' : 'Your Day 5 check-in'}</h1>
+      <p>${hasBefore
+        ? "Here's how your scores compare with your first check-in. Whatever the numbers say, showing up for yourself every day this week is something to be really proud of."
+        : "Here are your scores for today. Whatever the numbers say, showing up for yourself every day this week is something to be really proud of."}</p>
+      ${hasBefore ? `<div class="legend"><span><i style="background:var(--button-bg)"></i>First check-in</span><span><i style="background:var(--sage)"></i>Today</span></div>` : ''}
+      ${bigPainRise ? `<div class="warn"><strong>A quick note.</strong> Your pain score has gone up quite a bit. If your pain has got significantly worse, or you've noticed any of the warning signs from the safety check at the start of the course, please speak to your GP.</div>` : ''}
+      ${cards}
+      <div class="note">Pain retraining keeps working long after these five days. Keep coming back to the tools that helped you most, and try this check-in again in a few weeks to see how things keep shifting.</div>
+      ${credits()}
+    </div>`;
+  $('results-screen').hidden = false;
+  window.scrollTo(0, 0);
+}
+
+function credits(){
+  return `<p class="credits">Questions from the Tampa Scale for Kinesiophobia (TSK-11: Miller, Kori &amp; Todd, 1991; Woby et al., 2005)${SETTINGS.includePSEQ ? ' and the Pain Self-Efficacy Questionnaire (PSEQ-2: Nicholas, McGuire &amp; Asghari, 2015)' : ''}. This check-in is for tracking your progress and isn't a medical assessment.</p>`;
+}
+
+renderIntro();
+</script>
+</body>
+</html>
