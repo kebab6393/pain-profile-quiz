@@ -210,15 +210,14 @@ p{ margin: 0 0 16px; color: var(--ink-soft); }
 <script>
 /* ============================================================
    SETTINGS
-   - includePSEQ: switch to false if the PSEQ-2 licence
-     hasn't come through before launch. Everything else
-     adjusts automatically.
+   - includeConfidence: switch to false to drop the confidence
+     question. Everything else adjusts automatically.
    - Which version shows is set by the link:
        pain-check-in.html                -> first check-in
        pain-check-in.html?stage=after    -> follow-up check-in (a few weeks after the course)
    ============================================================ */
 const SETTINGS = {
-  includePSEQ: true,
+  includeConfidence: true,
 
   /* Two Kajabi forms, one per check-in, so each can trigger its own email.
      Replace FIRST_FORM_ID and FOLLOWUP_FORM_ID with the numbers from
@@ -249,8 +248,9 @@ const STAGE = new URLSearchParams(window.location.search).get('stage') === 'afte
 
 /* ============================================================
    QUESTIONS
-   Wording of the TSK-11 and PSEQ-2 items is kept as published,
-   so scores stay comparable with the research.
+   Wording of the TSK-11 items is kept as published, so scores
+   stay comparable with the research. The confidence question is
+   Katie's own wording (no licence needed).
    ============================================================ */
 const TSK_OPTIONS = ['Strongly disagree', 'Somewhat disagree', 'Somewhat agree', 'Strongly agree'];
 
@@ -265,7 +265,7 @@ const PARTS = {
   },
   pseq: {
     tag: 'Your confidence',
-    intro: 'How confident are you that you can do these things at the moment, despite the pain?'
+    intro: ''
   }
 };
 
@@ -285,19 +285,15 @@ const QUESTIONS = [
   { id: 'tsk10', part: 'tsk', type: 'tsk', text: "I can't do all the things normal people do because it's too easy for me to get injured." },
   { id: 'tsk11', part: 'tsk', type: 'tsk', text: 'No one should have to exercise when they are in pain.' },
 
-  { id: 'pseq1', part: 'pseq', type: 'pseq',
-    text: 'I can do some form of work, despite the pain.',
-    hint: '"Work" includes housework, and paid and unpaid work.' },
-  { id: 'pseq2', part: 'pseq', type: 'pseq',
-    text: 'I can live a normal lifestyle, despite the pain.' }
-].filter(q => SETTINGS.includePSEQ || q.part !== 'pseq');
+  { id: 'confidence', part: 'pseq', type: 'conf',
+    text: 'How confident do you feel that you can do the things you need and want to do each day, despite your pain?' }
+].filter(q => SETTINGS.includeConfidence || q.part !== 'pseq');
 
 /* ============================================================
    SCORES - ranges and result copy (Katie's voice, for review)
    Bands for movement and confidence are positions on the scale
-   to choose the right message. The PSEQ-2 bands follow the
-   published guide (5 or less / 8 or more). The TSK-11 bands are
-   simply thirds of the scale, not clinical cut-offs.
+   to choose the right message. They are simply sections of each
+   scale, not clinical cut-offs.
    ============================================================ */
 const MEASURES = {
   pain: {
@@ -322,9 +318,9 @@ const MEASURES = {
   },
   pseq: {
     title: 'Confidence',
-    sub: 'Pain Self-Efficacy Questionnaire (PSEQ-2)',
-    min: 0, max: 12, lowerIsBetter: false,
-    band: s => s <= 5 ? 'low' : s <= 7 ? 'mid' : 'high',
+    sub: 'How confident you feel getting on with daily life',
+    min: 0, max: 10, lowerIsBetter: false,
+    band: s => s <= 3 ? 'low' : s <= 6 ? 'mid' : 'high',
     copy: {
       low:  "Your confidence in getting on with life alongside your pain is quite low at the moment. That's really common, and confidence is something that can grow as your nervous system starts to feel safer.",
       mid:  "You have some confidence in managing day to day, though pain still gets in the way at times. We'll keep building on that as we go.",
@@ -366,7 +362,7 @@ const $ = id => document.getElementById(id);
    ============================================================ */
 function renderIntro(){
   const n = QUESTIONS.length;
-  const mins = SETTINGS.includePSEQ ? 'about four minutes' : 'about three minutes';
+  const mins = SETTINGS.includeConfidence ? 'about four minutes' : 'about three minutes';
   if (STAGE === 'before'){
     $('intro-content').innerHTML = `
       <h1>Your Pain Check-In</h1>
@@ -409,11 +405,10 @@ function renderQuestion(){
     html = `<div class="scale s11">${[...Array(11).keys()].map(v =>
       `<button class="option${answers[q.id] === v ? ' selected' : ''}" data-v="${v}" aria-label="${v} out of 10">${v}</button>`).join('')}</div>
       <div class="scale-ends"><span>0 = no pain</span><span>10 = worst pain imaginable</span></div>`;
-  } else if (q.type === 'pseq'){
-    html = (q.hint ? `<p class="part-intro" style="margin-top:-12px">${q.hint}</p>` : '') +
-      `<div class="scale s7">${[...Array(7).keys()].map(v =>
-      `<button class="option${answers[q.id] === v ? ' selected' : ''}" data-v="${v}" aria-label="${v} out of 6">${v}</button>`).join('')}</div>
-      <div class="scale-ends"><span>0 = not at all confident</span><span>6 = completely confident</span></div>`;
+  } else if (q.type === 'conf'){
+    html = `<div class="scale s11">${[...Array(11).keys()].map(v =>
+      `<button class="option${answers[q.id] === v ? ' selected' : ''}" data-v="${v}" aria-label="${v} out of 10">${v}</button>`).join('')}</div>
+      <div class="scale-ends"><span>0 = not at all confident</span><span>10 = completely confident</span></div>`;
   } else {
     html = `<div class="options">${TSK_OPTIONS.map((label, i) =>
       `<button class="option${answers[q.id] === i + 1 ? ' selected' : ''}" data-v="${i + 1}">${label}</button>`).join('')}</div>`;
@@ -454,12 +449,12 @@ $('back-btn').addEventListener('click', () => {
 function computeScores(){
   const sum = prefix => QUESTIONS.filter(q => q.part === prefix).reduce((t, q) => t + answers[q.id], 0);
   const s = { pain: answers.pain, tsk: sum('tsk') };
-  if (SETTINGS.includePSEQ) s.pseq = sum('pseq');
+  if (SETTINGS.includeConfidence) s.pseq = sum('pseq');
   return s;
 }
 
 function activeMeasures(){
-  return ['pain', 'tsk'].concat(SETTINGS.includePSEQ ? ['pseq'] : []);
+  return ['pain', 'tsk'].concat(SETTINGS.includeConfidence ? ['pseq'] : []);
 }
 
 function pct(key, val){
@@ -690,7 +685,7 @@ function showComparison(before, after){
 }
 
 function credits(){
-  return `<p class="credits">Questions from the Tampa Scale for Kinesiophobia (TSK-11: Miller, Kori &amp; Todd, 1991; Woby et al., 2005)${SETTINGS.includePSEQ ? ' and the Pain Self-Efficacy Questionnaire (PSEQ-2: Nicholas, McGuire &amp; Asghari, 2015)' : ''}. This check-in is for tracking your progress and isn't a medical assessment.</p>`;
+  return `<p class="credits">Movement questions from the Tampa Scale for Kinesiophobia (TSK-11: Miller, Kori &amp; Todd, 1991; Woby et al., 2005). This check-in is for tracking your progress and isn't a medical assessment.</p>`;
 }
 
 renderIntro();
