@@ -77,6 +77,15 @@
 }
 .name-input:focus { border-color: var(--accent); }
 
+/* Question counter under the progress bar */
+.progress-track { margin-bottom: 8px; }
+.q-count {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--accent);
+  margin: 2px 0 18px;
+}
+
 /* Multi-select hint */
 .multi-hint {
   font-size: 13px;
@@ -733,6 +742,7 @@
     <div class="progress-track">
       <div class="progress-fill" id="progress-fill"></div>
     </div>
+    <p class="q-count" id="q-count"></p>
     <div class="dimension-tag" id="dimension-tag"></div>
     <div class="question-text" id="question-text"></div>
     <div id="multi-hint" class="multi-hint" hidden>Select all that apply</div>
@@ -1358,6 +1368,7 @@ function renderQuestion() {
   const q = QUESTIONS[current];
 
   progressFill.style.width = (current / QUESTIONS.length * 100) + '%';
+  document.getElementById('q-count').textContent = `Question ${current + 1} of ${QUESTIONS.length}`;
   dimensionTag.textContent  = q.dimensionTag;
   questionText.textContent  = q.text;
 
@@ -1410,6 +1421,12 @@ function renderQuestion() {
       btn.addEventListener('click', () => {
         answers[q.id] = i;
         renderQuestion();
+        /* Move on automatically after half a second, except on the last question */
+        if (current < QUESTIONS.length - 1) {
+          setTimeout(() => {
+            if (QUESTIONS[current] === q && !quizScreen.hidden) { current++; renderQuestion(); }
+          }, 500);
+        }
       });
       optionsEl.appendChild(btn);
     });
