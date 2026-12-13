@@ -239,10 +239,16 @@ const SETTINGS = {
   fields: {
     before: { pain: 'custom_13', tsk: 'custom_17', pseq: 'custom_18' },
     after:  { pain: 'custom_16', tsk: 'custom_14', pseq: 'custom_15' }
-  }
+  },
+
+  /* Google Sheet for the check-in scores. Paste the Web app URL from
+     Apps Script (Deploy > New deployment) between the quote marks.
+     While it's empty, nothing is sent to the sheet. */
+  sheetsUrl: 'https://script.google.com/macros/s/AKfycbwESvbqx-w_HqfPpsnm-SXijqtdSNU_h-pqbBnSvsrf1vL_ZYjdbmXw-IKxaaXseahOLw/exec'
 };
-/* Nothing is saved in the browser. Scores are sent to Kajabi once the
-   person gives their email and consent, and Kajabi emails them out. */
+/* Nothing is saved in the browser. Scores are sent to Kajabi and your
+   Google Sheet once the person gives their email and consent, and
+   Kajabi emails them out. */
 
 const STAGE = new URLSearchParams(window.location.search).get('stage') === 'after' ? 'after' : 'before';
 
@@ -499,6 +505,7 @@ $('gate-submit').addEventListener('click', () => {
   const email = $('gate-email').value.trim();
   const scores = computeScores();
   sendToKajabi(name, email, scores);
+  sendToSheet(name, email, scores);
   $('gate-screen').hidden = true;
   if (STAGE === 'before'){
     showBeforeResults(scores);
@@ -519,6 +526,25 @@ function sendToKajabi(name, email, scores){
     mode: 'no-cors',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: body.toString()
+  }).catch(() => {});
+}
+
+function sendToSheet(name, email, scores){
+  if (!SETTINGS.sheetsUrl) return;
+  /* Totals only, matching the privacy policy. Fire and forget,
+     the same way as the pain profile. */
+  const payload = {
+    stage: STAGE === 'before' ? 'First check-in' : 'Follow-up',
+    name, email, consent: true,
+    pain: scores.pain,
+    fear: scores.tsk,
+    confidence: SETTINGS.includeConfidence ? scores.pseq : ''
+  };
+  fetch(SETTINGS.sheetsUrl, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify(payload)
   }).catch(() => {});
 }
 
